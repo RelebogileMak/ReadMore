@@ -1,3 +1,4 @@
 node_modules
 dist
 *.local
+src/features/reader/types/types.ts

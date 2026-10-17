@@ -1,6 +1,7 @@
 # ReadMore
 
-ReadMore is a React application built with Vite and TypeScript.
+ReadMore is a React application built with Vite and TypeScript, styled by Tailwindcss.
+
 
 ## Getting started
 
@@ -11,6 +12,12 @@ npm run dev
 
 Run `npm run build` to type-check the project and create a production build.
 Run `npm run preview` to serve that build locally.
+
+## Styling
+
+The app uses Tailwind CSS v4 with its Vite plugin. Add styles to components
+with Tailwind utility classes; the utilities are available through
+`src/styles/global.css`.
 
 ## Project structure
 
