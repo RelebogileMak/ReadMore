@@ -1,11 +1,36 @@
 const TERMINATORS = new Set(['.', '?', '!', '…'])
 const isSpace = (ch: string | undefined) => ch !== undefined && /\s/.test(ch)
 
+type SentenceBoundary =
+  | { end: number; next: number }
+  | { resumeAt: number }
+
+function findSentenceBoundary(paragraph: string, start: number): SentenceBoundary {
+  let end = start
+  while (end < paragraph.length && TERMINATORS.has(paragraph[end])) end++
+  const run = paragraph.slice(start, end)
+  const isEllipsis = run.includes('…') || /\.{3,}/.test(run)
+
+  if (end < paragraph.length && !isSpace(paragraph[end])) {
+    return { resumeAt: end }
+  }
+
+  let next = end
+  while (next < paragraph.length && isSpace(paragraph[next])) next++
+  const following = paragraph[next]
+
+  if (isEllipsis && following !== undefined && /\p{Ll}/u.test(following)) {
+    return { resumeAt: end }
+  }
+
+  return { end, next }
+}
+
 /**
  * Splits one paragraph into sentences. Each sentence keeps its terminator.
  * Known limitation: abbreviations such as "Mr." are split as if they ended a sentence.
  */
-export function splitSentences(paragraph: string): string[] {
+export function splitSentences({ paragraph }: { paragraph: string }): string[] {
   const sentences: string[] = []
   let start = 0
   let i = 0
@@ -16,33 +41,15 @@ export function splitSentences(paragraph: string): string[] {
       continue
     }
 
-    // Consume the whole run of terminators, e.g. "?!" or "...".
-    let end = i
-    while (end < paragraph.length && TERMINATORS.has(paragraph[end])) end++
-    const run = paragraph.slice(i, end)
-    const isEllipsis = run.includes('…') || /\.{3,}/.test(run)
-
-    // A terminator only ends a sentence when whitespace or the end of text follows.
-    // This keeps "3.14" intact.
-    if (end < paragraph.length && !isSpace(paragraph[end])) {
-      i = end
+    const boundary = findSentenceBoundary(paragraph, i)
+    if ('resumeAt' in boundary) {
+      i = boundary.resumeAt
       continue
     }
 
-    // Look past the whitespace to the next character.
-    let next = end
-    while (next < paragraph.length && isSpace(paragraph[next])) next++
-    const following = paragraph[next]
-
-    // An ellipsis followed by a lowercase letter continues the sentence.
-    if (isEllipsis && following !== undefined && /\p{Ll}/u.test(following)) {
-      i = end
-      continue
-    }
-
-    sentences.push(paragraph.slice(start, end).trim())
-    start = next
-    i = next
+    sentences.push(paragraph.slice(start, boundary.end).trim())
+    start = boundary.next
+    i = boundary.next
   }
 
   // Trailing text with no terminator is its own sentence.
