@@ -1,8 +1,5 @@
 import type { TokenKind, PauseKind, Token } from './types/types'
 
-
-
-
 /** Punctuation at the end of a token, e.g. the "," in "Hello," or the `."` in `"Stop."` */
 const TRAILING_PUNCT = /(?<!\p{P})\p{P}+$/u
 
