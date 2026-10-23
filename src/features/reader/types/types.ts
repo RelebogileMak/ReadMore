@@ -11,11 +11,12 @@ export type PauseKind =
   | 'question'
 
 
-export interface Token {
-  text: string
-  kind: TokenKind
-  trailingPause: PauseKind
-}
+   export interface Token {
+     text: string
+     kind: TokenKind
+     pause: PauseKind
+     focal: number[]   // one index per hyphen-separated part
+   }
 
 export interface Sentence {
   // Index within the whole document, not just its paragraph
