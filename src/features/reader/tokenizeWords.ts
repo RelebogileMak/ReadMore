@@ -21,21 +21,19 @@ function pauseFor(trailing: string): PauseKind {
 
 /**
  * Splits one paragraph into word tokens. Pure: no side effects, same input gives same output.
- * The last token of a paragraph always gets the `paragraph` pause.
+ * Paragraph-level pauses are assigned later by the document builder.
  */
 export function tokenizeWords(paragraph: string): Token[] {
   const pieces = paragraph.split(/\s+/).filter((piece) => piece.length > 0)
 
-  return pieces.map((text, index) => {
+  return pieces.map((text) => {
     const trailing = TRAILING_PUNCT.exec(text)?.[0] ?? ''
     const core = text.slice(0, text.length - trailing.length)
-    const isLast = index === pieces.length - 1
-
     return {
       text,
       kind: classify(core),
-      pause: isLast ? 'paragraph' : pauseFor(trailing),
-      trailingPause: pauseFor(trailing),
+      pause: pauseFor(trailing),
+      focal: [0],
     }
   })
 }
