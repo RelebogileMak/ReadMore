@@ -1,26 +1,14 @@
-export type TokenKind = 'word' | 'hyphenated' | 'punctuation'
+import type { TokenKind, PauseKind, Token } from './types/types'
 
-export type PauseKind =
-  | 'comma'
-  | 'fullStop'
-  | 'ellipsis'
-  | 'dash'
-  | 'paragraph'
-  | 'none'
 
-export interface Token {
-  /** The token as it appears in the text, including any punctuation. */
-  text: string
-  kind: TokenKind
-  pause: PauseKind
-}
+
 
 /** Punctuation at the end of a token, e.g. the "," in "Hello," or the `."` in `"Stop."` */
 const TRAILING_PUNCT = /(?<!\p{P})\p{P}+$/u
 
 function classify(core: string): TokenKind {
   // No letters or digits left once trailing punctuation is removed.
-  if (!/[\p{L}\p{N}]/u.test(core)) return 'punctuation'
+  if (!/[\p{L}\p{N}]/u.test(core)) return 'punctuation-bearing'
   // A hyphen between two letters, e.g. "well-known".
   if (/\p{L}-\p{L}/u.test(core)) return 'hyphenated'
   return 'word'
@@ -50,6 +38,7 @@ export function tokenizeWords(paragraph: string): Token[] {
       text,
       kind: classify(core),
       pause: isLast ? 'paragraph' : pauseFor(trailing),
+      trailingPause: pauseFor(trailing),
     }
   })
 }
