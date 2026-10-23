@@ -1,4 +1,6 @@
 const TERMINATORS = new Set(['.', '?', '!', '…'])
+// Closing quotes stay with the sentence they end, so `"Stop."` keeps its quote.
+const CLOSING_QUOTES = new Set(['"', "'", '”', '’', '»'])
 const isSpace = (ch: string | undefined) => ch !== undefined && /\s/.test(ch)
 
 type SentenceBoundary =
@@ -11,19 +13,22 @@ function findSentenceBoundary(paragraph: string, start: number): SentenceBoundar
   const run = paragraph.slice(start, end)
   const isEllipsis = run.includes('…') || /\.{3,}/.test(run)
 
-  if (end < paragraph.length && !isSpace(paragraph[end])) {
-    return { resumeAt: end }
+  let close = end
+  while (close < paragraph.length && CLOSING_QUOTES.has(paragraph[close])) close++
+
+  if (close < paragraph.length && !isSpace(paragraph[close])) {
+    return { resumeAt: close }
   }
 
-  let next = end
+  let next = close
   while (next < paragraph.length && isSpace(paragraph[next])) next++
   const following = paragraph[next]
 
   if (isEllipsis && following !== undefined && /\p{Ll}/u.test(following)) {
-    return { resumeAt: end }
+    return { resumeAt: close }
   }
 
-  return { end, next }
+  return { end: close, next }
 }
 
 /**

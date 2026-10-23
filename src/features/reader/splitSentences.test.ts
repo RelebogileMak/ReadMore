@@ -75,6 +75,72 @@ describe('splitSentences: sentence boundaries (positive)', () => {
   })
 })
 
+describe('splitSentences: closing quotes after a terminator (positive)', () => {
+  it('splits after a period that closes a straight double quote', () => {
+    expect(split('He said, "Stop." Then she left.')).toEqual([
+      'He said, "Stop."',
+      'Then she left.',
+    ])
+  })
+
+  it('splits after a period that closes a curly double quote', () => {
+    expect(split('He said, “Stop.” Then she left.')).toEqual([
+      'He said, “Stop.”',
+      'Then she left.',
+    ])
+  })
+
+  it('splits after a period that closes a single quote', () => {
+    expect(split("He said, 'Stop.' Then she left.")).toEqual([
+      "He said, 'Stop.'",
+      'Then she left.',
+    ])
+  })
+
+  it('splits after a period that closes a curly single quote', () => {
+    expect(split('He said, ‘Stop.’ Then she left.')).toEqual([
+      'He said, ‘Stop.’',
+      'Then she left.',
+    ])
+  })
+
+  it('splits after a closing guillemet', () => {
+    expect(split('Il a dit : «Non.» Puis elle est partie.')).toEqual([
+      'Il a dit : «Non.»',
+      'Puis elle est partie.',
+    ])
+  })
+
+  it('splits after a question mark that closes a quote', () => {
+    expect(split('She asked, "Why?" He did not answer.')).toEqual([
+      'She asked, "Why?"',
+      'He did not answer.',
+    ])
+  })
+
+  it('splits after a terminator run that closes a quote', () => {
+    expect(split('"Really?!" Yes.')).toEqual(['"Really?!"', 'Yes.'])
+  })
+
+  it('splits an ellipsis that closes a quote when an uppercase letter follows', () => {
+    expect(split('"Wait..." Then go.')).toEqual(['"Wait..."', 'Then go.'])
+  })
+
+  it('keeps a quote-closed sentence at the end of the text', () => {
+    expect(split('He said, "Stop."')).toEqual(['He said, "Stop."'])
+  })
+})
+
+describe('splitSentences: closing quotes after a terminator (negative)', () => {
+  it('does not split when a closing quote is directly followed by a letter', () => {
+    expect(split('"Stop."Then she left.')).toEqual(['"Stop."Then she left.'])
+  })
+
+  it('does not split an ellipsis that closes a quote when a lowercase letter follows', () => {
+    expect(split('"Wait..." then go.')).toEqual(['"Wait..." then go.'])
+  })
+})
+
 describe('splitSentences: no boundary where one does not belong (negative)', () => {
   it('does not split a decimal number', () => {
     expect(split('It costs 3.14 dollars.')).toEqual(['It costs 3.14 dollars.'])
