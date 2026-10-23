@@ -1,11 +1,4 @@
-export type PauseKind =
-  | 'none'
-  | 'comma'
-  | 'fullStop'
-  | 'question'
-  | 'exclamation'
-  | 'ellipsis'
-  | 'paragraph'
+import type { PauseKind } from './types/types'
 
 export interface PauseSettings {
   comma: number        // ms
@@ -48,6 +41,14 @@ export function pauseDurationMs(
       return settings.exclamation
     case 'paragraph':
       return settings.paragraph
+    case 'dash':
+    case 'quote':
+    case 'bracket':
+    case 'guillemets':
+    case 'other':
+      // These pause kinds are structural separators without a dedicated pause setting.
+      return 0
+
     default: {
       // Compile-time check: fails to build if a PauseKind case is missing.
       const _exhaustive: never = kind
