@@ -1,21 +1,5 @@
-import type { PauseKind } from './types/types'
-
-export interface PauseSettings {
-  comma: number        // ms
-  fullStop: number     // ms
-  question: number     // ms
-  exclamation: number  // ms
-  paragraph: number    // ms
-}
-
-// Placeholder values; tune them to taste.
-export const DEFAULT_PAUSE_SETTINGS: PauseSettings = {
-  comma: 1500,
-  fullStop: 1500,
-  question: 1500,
-  exclamation: 1500,
-  paragraph: 4500,
-}
+import { DEFAULT_PAUSE_SETTINGS } from './types/types'
+import type { PauseKind, PauseSettings } from './types/types'
 
 /**
  * Maps a token's pause kind to a duration in milliseconds.
@@ -36,16 +20,10 @@ export function pauseDurationMs(
     case 'ellipsis':
       return settings.fullStop
     case 'question':
-      return settings.question
-    case 'exclamation':
-      return settings.exclamation
+      return settings.fullStop
     case 'paragraph':
       return settings.paragraph
     case 'dash':
-    case 'quote':
-    case 'bracket':
-    case 'guillemets':
-    case 'other':
       // These pause kinds are structural separators without a dedicated pause setting.
       return 0
 
