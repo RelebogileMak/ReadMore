@@ -1,36 +1,16 @@
+
+// src/features/reader/splitSentences.ts
 const TERMINATORS = new Set(['.', '?', '!', '…'])
+// Closing quotes/brackets that can sit between a sentence end and the next space.
+const CLOSERS = new Set(['"', "'", '”', '’', ')', ']', '»'])
 const isSpace = (ch: string | undefined) => ch !== undefined && /\s/.test(ch)
 
-type SentenceBoundary =
-  | { end: number; next: number }
-  | { resumeAt: number }
-
-function findSentenceBoundary(paragraph: string, start: number): SentenceBoundary {
-  let end = start
-  while (end < paragraph.length && TERMINATORS.has(paragraph[end])) end++
-  const run = paragraph.slice(start, end)
-  const isEllipsis = run.includes('…') || /\.{3,}/.test(run)
-
-  if (end < paragraph.length && !isSpace(paragraph[end])) {
-    return { resumeAt: end }
-  }
-
-  let next = end
-  while (next < paragraph.length && isSpace(paragraph[next])) next++
-  const following = paragraph[next]
-
-  if (isEllipsis && following !== undefined && /\p{Ll}/u.test(following)) {
-    return { resumeAt: end }
-  }
-
-  return { end, next }
-}
-
 /**
- * Splits one paragraph into sentences. Each sentence keeps its terminator.
+ * Splits one paragraph into sentences. Each sentence keeps its terminator
+ * and any closing quote or bracket that follows it.
  * Known limitation: abbreviations such as "Mr." are split as if they ended a sentence.
  */
-export function splitSentences({ paragraph }: { paragraph: string }): string[] {
+export function splitSentences(paragraph: string): string[] {
   const sentences: string[] = []
   let start = 0
   let i = 0
@@ -41,15 +21,38 @@ export function splitSentences({ paragraph }: { paragraph: string }): string[] {
       continue
     }
 
-    const boundary = findSentenceBoundary(paragraph, i)
-    if ('resumeAt' in boundary) {
-      i = boundary.resumeAt
+    // Consume the whole run of terminators, e.g. "?!" or "...".
+    let end = i
+    while (end < paragraph.length && TERMINATORS.has(paragraph[end])) end++
+    const run = paragraph.slice(i, end)
+    const isEllipsis = run.includes('…') || /\.{3,}/.test(run)
+
+    // Closing quotes/brackets belong to the sentence: `"Stop."` ends after the quote.
+    let close = 
+    end
+    while (close < paragraph.length && CLOSERS.has(paragraph[close])) close++
+
+    // A terminator only ends a sentence when whitespace or end-of-text follows.
+    // This keeps "3.14" intact.
+    if (close < paragraph.length && !isSpace(paragraph[close])) {
+      i = close
       continue
     }
 
-    sentences.push(paragraph.slice(start, boundary.end).trim())
-    start = boundary.next
-    i = boundary.next
+    // Look past the whitespace to the next character.
+    let next = close
+    while (next < paragraph.length && isSpace(paragraph[next])) next++
+    const following = paragraph[next]
+
+    // An ellipsis followed by a lowercase letter continues the sentence.
+    if (isEllipsis && following !== undefined && /\p{Ll}/u.test(following)) {
+      i = close
+      continue
+    }
+
+    sentences.push(paragraph.slice(start, close).trim())
+    start = next
+    i = next
   }
 
   // Trailing text with no terminator is its own sentence.
