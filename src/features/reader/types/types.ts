@@ -9,12 +9,6 @@ export type PauseKind =
   | 'dash'
   | 'paragraph'
   | 'question'
-  | 'exclamation'
-  | 'quote' // a quote that closes a sentence, e.g. `"Stop."` or `“Stop.”`
-  | 'bracket' // a bracket that closes a sentence, e.g. `(Stop.)` or `[Stop.]`
-  | 'guillemets' // a guillemet that closes a sentence, e.g. `«Stop.»`
-  | 'other' // any other punctuation that closes a sentence, e.g. `Stop.)` or `Stop.]`
-  
 
 
 export interface Token {
@@ -44,9 +38,9 @@ export interface ReadingDocument {
 }
 
 export interface PauseSettings {
-  comma: number
-  fullStop: number
-  paragraph: number
+  comma: number  //seconds
+  fullStop: number  //seconds
+  paragraph: number //seconds
 }
 
 export const DEFAULT_PAUSE_SETTINGS: PauseSettings = {
