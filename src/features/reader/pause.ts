@@ -17,11 +17,11 @@ export interface PauseSettings {
 
 // Placeholder values; tune them to taste.
 export const DEFAULT_PAUSE_SETTINGS: PauseSettings = {
-  comma: 200,
-  fullStop: 500,
-  question: 500,
-  exclamation: 500,
-  paragraph: 800,
+  comma: 1500,
+  fullStop: 1500,
+  question: 1500,
+  exclamation: 1500,
+  paragraph: 4500,
 }
 
 /**
