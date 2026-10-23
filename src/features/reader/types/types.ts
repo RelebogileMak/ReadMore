@@ -1,7 +1,21 @@
 export type TokenKind = 'word' | 'hyphenated' | 'punctuation-bearing'
 
 // The pause that follows a token. 'none' means no extra pause.
-export type PauseKind = 'none' | 'comma' | 'fullStop' | 'paragraph'
+export type PauseKind =
+  | 'none'
+  | 'comma'
+  | 'fullStop'
+  | 'ellipsis'
+  | 'dash'
+  | 'paragraph'
+  | 'question'
+  | 'exclamation'
+  | 'quote' // a quote that closes a sentence, e.g. `"Stop."` or `“Stop.”`
+  | 'bracket' // a bracket that closes a sentence, e.g. `(Stop.)` or `[Stop.]`
+  | 'guillemets' // a guillemet that closes a sentence, e.g. `«Stop.»`
+  | 'other' // any other punctuation that closes a sentence, e.g. `Stop.)` or `Stop.]`
+  
+
 
 export interface Token {
   text: string
@@ -16,6 +30,7 @@ export interface Sentence {
 }
 
 export interface Paragraph {
+  text: string
   sentences: Sentence[]
 }
 
@@ -44,4 +59,12 @@ export interface ReadingPosition {
   documentId: string
   sentenceIndex: number
 }
+// Output of parseText: plain sentence strings, before tokenization.
+export interface ParsedParagraph {
+  text: string
+  sentences: string[]
+}
 
+export interface ParsedDocument {
+  paragraphs: ParsedParagraph[]
+}
